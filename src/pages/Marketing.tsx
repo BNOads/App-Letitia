@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useCallback } from "react";
+import { useSharedState } from "@/lib/sharedState";
 import { fetchRecentLeadsData, type RecentLeadRecord } from "@/data/salesData";
 import { getContentByDate, type DBContent } from "@/services/contentService";
 import { ConteudoDetailModal } from "@/components/ConteudoDetailModal";
@@ -132,7 +133,7 @@ export function Marketing() {
   }, []);
 
   // ─── MAIL MARKETING ────────────────────────────────────────────────────────
-  const [mailCampaigns, setMailCampaigns] = useState<MailCampaign[]>(() => {
+  const [mailCampaigns, setMailCampaigns] = useSharedState<MailCampaign[]>("@letitia:mail-campaigns", () => {
     const saved = localStorage.getItem("@letitia:mail-campaigns");
     return saved ? JSON.parse(saved) : [];
   });
@@ -141,7 +142,7 @@ export function Marketing() {
   const [mailForm, setMailForm] = useState<Partial<MailCampaign>>({});
 
   // ─── MÉTRICAS REDES SOCIAIS ────────────────────────────────────────────────
-  const [socialMetrics, setSocialMetrics] = useState<SocialMetric[]>(() => {
+  const [socialMetrics, setSocialMetrics] = useSharedState<SocialMetric[]>("@letitia:social-metrics", () => {
     const saved = localStorage.getItem("@letitia:social-metrics");
     return saved ? JSON.parse(saved) : SOCIAL_PLATFORMS;
   });
@@ -184,8 +185,7 @@ export function Marketing() {
   };
 
   // ─── PERSISTÊNCIA ──────────────────────────────────────────────────────────
-  useEffect(() => { localStorage.setItem("@letitia:mail-campaigns", JSON.stringify(mailCampaigns)); }, [mailCampaigns]);
-  useEffect(() => { localStorage.setItem("@letitia:social-metrics", JSON.stringify(socialMetrics)); }, [socialMetrics]);
+  // Campanhas e métricas são salvas no Supabase (compartilhadas com a equipe) via useSharedState
 
   // ─── FETCH LEADS ───────────────────────────────────────────────────────────
   useEffect(() => {

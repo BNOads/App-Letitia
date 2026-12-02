@@ -1,5 +1,6 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
+import { useSharedState } from "@/lib/sharedState";
 import {
   Calculator,
   Percent,
@@ -185,37 +186,36 @@ function calcularComissao(valorVenda: number): {
 // ─── COMPONENTE PRINCIPAL ───────────────────────────────────────────────────
 export function Comissoes() {
   // States
-  const [produtos, setProdutos] = useState<Produto[]>(() => {
+  const mergeProdutosCatalogo = (parsed: Produto[]): Produto[] => {
+    // Merge saved products with catalog to fill missing fields (valor_original, tipo, cartao12x)
+    const catalogMap = new Map(PRODUTOS_CATALOGO.map(p => [p.id, p]));
+    const merged = parsed.map(p => {
+      const cat = catalogMap.get(p.id);
+      if (cat) {
+        return {
+          ...p,
+          valor: cat.valor,
+          valor_original: cat.valorOriginal,
+          tipo: cat.tipo,
+          cartao12x: cat.cartao12x,
+        };
+      }
+      return { ...p, tipo: p.tipo ?? ("low" as const), cartao12x: p.cartao12x ?? Math.round(p.valor / 12) };
+    });
+    return merged;
+  };
+
+  const [produtos, setProdutos] = useSharedState<Produto[]>("@letitia:produtos", () => {
     const saved = localStorage.getItem("@letitia:produtos");
     if (saved) {
       try {
-        const parsed: Produto[] = JSON.parse(saved);
-        // Merge saved products with catalog to fill missing fields (valor_original, tipo, cartao12x)
-        const catalogMap = new Map(PRODUTOS_CATALOGO.map(p => [p.id, p]));
-        const merged = parsed.map(p => {
-          const cat = catalogMap.get(p.id);
-          if (cat) {
-            return {
-              ...p,
-              valor: cat.valor,
-              valor_original: cat.valorOriginal,
-              tipo: cat.tipo,
-              cartao12x: cat.cartao12x,
-            };
-          }
-          return { ...p, tipo: p.tipo ?? ("low" as const), cartao12x: p.cartao12x ?? Math.round(p.valor / 12) };
-        });
-        return merged;
+        return mergeProdutosCatalogo(JSON.parse(saved));
       } catch (e) {
         return PRODUTOS_INICIAIS;
       }
     }
     return PRODUTOS_INICIAIS;
-  });
-
-  useEffect(() => {
-    localStorage.setItem("@letitia:produtos", JSON.stringify(produtos));
-  }, [produtos]);
+  }, mergeProdutosCatalogo);
 
   const [isProdutoModalOpen, setIsProdutoModalOpen] = useState(false);
   const [editingProduto, setEditingProduto] = useState<Produto | null>(null);
