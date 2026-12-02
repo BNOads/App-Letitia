@@ -215,7 +215,7 @@ export function Comissoes() {
       }
     }
     return PRODUTOS_INICIAIS;
-  }, mergeProdutosCatalogo);
+  }, () => PRODUTOS_INICIAIS, mergeProdutosCatalogo);
 
   const [isProdutoModalOpen, setIsProdutoModalOpen] = useState(false);
   const [editingProduto, setEditingProduto] = useState<Produto | null>(null);

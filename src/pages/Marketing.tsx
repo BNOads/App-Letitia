@@ -136,7 +136,7 @@ export function Marketing() {
   const [mailCampaigns, setMailCampaigns] = useSharedState<MailCampaign[]>("@letitia:mail-campaigns", () => {
     const saved = localStorage.getItem("@letitia:mail-campaigns");
     return saved ? JSON.parse(saved) : [];
-  });
+  }, () => []);
   const [showMailModal, setShowMailModal] = useState(false);
   const [editingMail, setEditingMail] = useState<MailCampaign | null>(null);
   const [mailForm, setMailForm] = useState<Partial<MailCampaign>>({});
@@ -145,7 +145,7 @@ export function Marketing() {
   const [socialMetrics, setSocialMetrics] = useSharedState<SocialMetric[]>("@letitia:social-metrics", () => {
     const saved = localStorage.getItem("@letitia:social-metrics");
     return saved ? JSON.parse(saved) : SOCIAL_PLATFORMS;
-  });
+  }, () => SOCIAL_PLATFORMS);
   const [editingSocial, setEditingSocial] = useState<number | null>(null);
 
   // ─── SUBSTACK (dados ao vivo da planilha) ───────────────────────────────────

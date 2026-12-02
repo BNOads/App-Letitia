@@ -4,12 +4,13 @@ import { supabase } from "@/lib/supabase";
 /**
  * Estado salvo no Supabase (tabela app_shared_state) para que todos os usuários vejam
  * as mesmas alterações. O localStorage continua como cópia local (carregamento rápido
- * e funcionamento offline). Se ainda não houver nada no banco, o que estiver salvo
- * no navegador é enviado na primeira vez (migração dos dados antigos).
+ * e funcionamento offline). Enquanto ninguém tiver salvo nada no banco, todos veem
+ * o valor padrão (`defaults`); dados antigos que estavam só no navegador não são enviados.
  */
 export function useSharedState<T>(
   key: string,
   initial: () => T,
+  defaults: () => T,
   transform: (value: T) => T = (v) => v,
 ) {
   const [state, setState] = useState<T>(initial);
@@ -34,13 +35,11 @@ export function useSharedState<T>(
         const remote = transform(data.value as T);
         lastSynced.current = JSON.stringify(data.value);
         setState(remote);
-      } else if (localStorage.getItem(key) !== null) {
-        // Primeira vez: sobe os dados que estavam só neste navegador
-        setState((s) => {
-          save(key, s);
-          lastSynced.current = JSON.stringify(s);
-          return s;
-        });
+      } else {
+        // Nada salvo no banco ainda: todos começam do padrão
+        const d = defaults();
+        lastSynced.current = JSON.stringify(d);
+        setState(d);
       }
     })();
     return () => { cancelled = true; };
